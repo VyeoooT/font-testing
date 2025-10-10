@@ -15,7 +15,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -33,30 +32,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ConvertButton } from "@/components/ConvertButton";
+import { Slider } from "@/components/ui/slider";
+import type { UploadedFont, FontStatus } from "@/types/font";
 
-const DEFAULT_TEXT = `The quick brown fox jumps over the lazy dog
-ABCDEFGHIJKLMNOPQRSTUVWXYZ
-abcdefghijklmnopqrstuvwxyz
-0123456789
-
-Tiếng Việt: Công nghệ thông tin
-Chữ có dấu: àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệ
-ÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆ`;
-
-type FontStatus = "uploaded" | "converting" | "ready" | "error";
-
-interface UploadedFont {
-  id: string;
-  file: File;
-  url: string;
-  status: FontStatus;
-  convertedUrl?: string;
-  fontFamily: string;
-  fontWeight: string;
-  fontStyle: string;
-  weightLabel: string;
-  uniqueKey: string;
-}
+const DEFAULT_TEXT = `Xin chào! Web này được làm ra để giúp check coi phông bạn muốn dùng có bị lỗi chữ không.`;
 
 function parseFontName(filename: string): {
   fontFamily: string;
@@ -78,7 +57,7 @@ function parseFontName(filename: string): {
     regular: { weight: "400", label: "Regular" },
     normal: { weight: "400", label: "Regular" },
     book: { weight: "400", label: "Book" },
-    roman: { weight: "400", label: "Regular" }, // Added "roman" as Regular/400
+    roman: { weight: "400", label: "Regular" },
     medium: { weight: "500", label: "Medium" },
     semibold: { weight: "600", label: "Semi Bold" },
     demibold: { weight: "600", label: "Demi Bold" },
@@ -321,6 +300,7 @@ export default function FontTester() {
   }, []);
 
   const handleConvertAll = async () => {
+    console.log("Starting conversion for", uploadedFonts.length, "fonts");
     setIsConverting(true);
     setUploadedFonts((prev) =>
       prev.map((f) => ({ ...f, status: "converting" as FontStatus }))
@@ -336,6 +316,7 @@ export default function FontTester() {
       }))
     );
 
+    console.log("Conversion complete!");
     setIsConverting(false);
     setIsUploadDialogOpen(false);
   };
@@ -605,8 +586,8 @@ export default function FontTester() {
                       value={previewText}
                       onChange={(e) => setPreviewText(e.target.value)}
                       placeholder="Enter text..."
-                      className="glass-strong"
-                      rows={10}
+                      className="glass-strong transition-all duration-300"
+                      rows={4}
                     />
                   </div>
                 </div>
@@ -614,7 +595,7 @@ export default function FontTester() {
             </Card>
 
             <Card className="glass border p-8">
-              <div className="flex items-center gap-2 mb-6">
+              <div className="flex items-center gap-2">
                 <View className="w-5 h-5 text-primary" />
                 <h2 className="text-lg font-semibold">Live Preview</h2>
                 {activeFont && (

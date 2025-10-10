@@ -1,9 +1,12 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Loader2, CheckCircle2 } from "lucide-react";
+import type { UploadedFont } from "@/types/font";
 
 interface ConvertButtonProps {
   isConverting: boolean;
-  uploadedFonts: any[];
+  uploadedFonts: UploadedFont[];
   onConvert: () => void;
   className?: string;
 }
@@ -20,7 +23,6 @@ export function ConvertButton({
       size="lg"
       onClick={onConvert}
       disabled={isConverting || uploadedFonts.length === 0}
-      aria-disabled={isConverting || uploadedFonts.length === 0}
     >
       {isConverting ? (
         <>
@@ -29,7 +31,7 @@ export function ConvertButton({
         </>
       ) : (
         <>
-          <CheckCircle2 className="w-12 h-12 mr-1" />
+          <CheckCircle2 className="w-4 h-4 mr-2" />
           Convert All Fonts
         </>
       )}
