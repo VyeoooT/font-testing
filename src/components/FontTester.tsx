@@ -32,6 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ConvertButton } from "@/components/ConvertButton";
 
 const DEFAULT_TEXT = `The quick brown fox jumps over the lazy dog
 ABCDEFGHIJKLMNOPQRSTUVWXYZ
@@ -64,8 +65,8 @@ function parseFontName(filename: string): {
   weightLabel: string;
 } {
   const nameWithoutExt = filename.replace(/\.(ttf|otf|woff|woff2)$/i, "");
-  console.log("[v0] Parsing font:", filename);
-  console.log("[v0] Name without ext:", nameWithoutExt);
+  console.log("Parsing font:", filename);
+  console.log("Name without ext:", nameWithoutExt);
 
   // Weight map with all common weight keywords
   const weightMap: Record<string, { weight: string; label: string }> = {
@@ -103,7 +104,7 @@ function parseFontName(filename: string): {
       "gi"
     );
     if (compoundRegex.test(baseName)) {
-      console.log("[v0] Found compound weight+italic:", key, "italic");
+      console.log("Found compound weight+italic:", key, "italic");
       fontWeight = value.weight;
       weightLabel = value.label;
       fontStyle = "italic";
@@ -111,7 +112,7 @@ function parseFontName(filename: string): {
       foundItalic = true;
       // Remove the compound pattern
       baseName = baseName.replace(compoundRegex, "");
-      console.log("[v0] Removed compound - After:", baseName);
+      console.log("Removed compound - After:", baseName);
       break;
     }
   }
@@ -119,11 +120,11 @@ function parseFontName(filename: string): {
   if (!foundItalic) {
     const italicRegex = /[-_\s](italic|oblique)(?:[-_\s]|$)/i;
     if (italicRegex.test(baseName)) {
-      console.log("[v0] Found italic alone");
+      console.log("Found italic alone");
       fontStyle = "italic";
       foundItalic = true;
       baseName = baseName.replace(italicRegex, "");
-      console.log("[v0] Removed italic - After:", baseName);
+      console.log("Removed italic - After:", baseName);
     }
   }
 
@@ -131,12 +132,12 @@ function parseFontName(filename: string): {
     for (const [key, value] of Object.entries(weightMap)) {
       const weightRegex = new RegExp(`[-_\\s]${key}(?:[-_\\s]|$)`, "i");
       if (weightRegex.test(baseName)) {
-        console.log("[v0] Found weight keyword:", key);
+        console.log("Found weight keyword:", key);
         fontWeight = value.weight;
         weightLabel = value.label;
         foundWeight = key;
         baseName = baseName.replace(weightRegex, "");
-        console.log("[v0] Removed weight - After:", baseName);
+        console.log("Removed weight - After:", baseName);
         break;
       }
     }
@@ -148,13 +149,13 @@ function parseFontName(filename: string): {
     .replace(/[-_\s]+/g, " ") // Replace multiple separators with single space
     .trim();
 
-  console.log("[v0] Final base name:", baseName);
+  console.log("Final base name:", baseName);
 
   if (fontStyle === "italic") {
     weightLabel = `${weightLabel} Italic`;
   }
 
-  console.log("[v0] FINAL RESULT:", {
+  console.log("FINAL RESULT:", {
     original: filename,
     family: baseName,
     weight: fontWeight,
@@ -200,7 +201,7 @@ export default function FontTester() {
       );
     });
 
-    console.log("[v0] Font families grouped:", Array.from(families.entries()));
+    console.log("Font families grouped:", Array.from(families.entries()));
     return families;
   }, [uploadedFonts]);
 
@@ -231,7 +232,7 @@ export default function FontTester() {
     if (availableFamilies.length > 0 && !selectedFamily) {
       const firstFamily = availableFamilies[0];
       setSelectedFamily(firstFamily);
-      console.log("[v0] Auto-selected first family:", firstFamily);
+      console.log("Auto-selected first family:", firstFamily);
     }
   }, [availableFamilies, selectedFamily]);
 
@@ -244,7 +245,7 @@ export default function FontTester() {
         const firstKey = availableWeights[0].uniqueKey;
         setSelectedFontKey(firstKey);
         console.log(
-          "[v0] Auto-selected first weight:",
+          "Auto-selected first weight:",
           availableWeights[0].label,
           firstKey
         );
@@ -385,7 +386,7 @@ export default function FontTester() {
                     <div
                       onDrop={handleDrop}
                       onDragOver={handleDragOver}
-                      className="border-2 border-dashed border-border rounded-xl p-12 text-center hover:border-primary hover:bg-primary/5 transition-all cursor-pointer glass"
+                      className="border-2 border-dashed border-border rounded-xl p-12 text-center hover:border-primary hover:bg-primary/5 transition-all duration-700 cursor-pointer glass"
                     >
                       <input
                         type="file"
@@ -414,31 +415,11 @@ export default function FontTester() {
                     </div>
 
                     {!allConverted && (
-                      <Button
-                        className={`w-full cursor-pointer ${
-                          isConverting || uploadedFonts.length != 0
-                            ? "opacity-100"
-                            : "opacity-50 currsor-not-allowed"
-                        }`}
-                        size="lg"
-                        onClick={handleConvertAll}
-                        disabled={isConverting || uploadedFonts.length === 0}
-                        aria-disabled={
-                          isConverting || uploadedFonts.length === 0
-                        }
-                      >
-                        {isConverting ? (
-                          <>
-                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                            Converting to WOFF, WOFF2, TTF, EOT, SVG...
-                          </>
-                        ) : (
-                          <>
-                            <CheckCircle2 className="w-12 h-12 mr-1" />
-                            Convert All Fonts
-                          </>
-                        )}
-                      </Button>
+                      <ConvertButton
+                        isConverting={isConverting}
+                        uploadedFonts={uploadedFonts}
+                        onConvert={handleConvertAll}
+                      />
                     )}
 
                     {hasUploadedFonts && (
@@ -731,29 +712,11 @@ export default function FontTester() {
                 </div>
 
                 {!allConverted && (
-                  <Button
-                    className={`w-full cursor-pointer ${
-                      isConverting || uploadedFonts.length != 0
-                        ? "opacity-100"
-                        : "opacity-50 currsor-not-allowed"
-                    }`}
-                    size="lg"
-                    onClick={handleConvertAll}
-                    disabled={isConverting || uploadedFonts.length === 0}
-                    aria-disabled={isConverting || uploadedFonts.length === 0}
-                  >
-                    {isConverting ? (
-                      <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Converting to WOFF, WOFF2, TTF, EOT, SVG...
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle2 className="w-12 h-12 mr-1" />
-                        Convert All Fonts
-                      </>
-                    )}
-                  </Button>
+                  <ConvertButton
+                    isConverting={isConverting}
+                    uploadedFonts={uploadedFonts}
+                    onConvert={handleConvertAll}
+                  />
                 )}
 
                 {hasUploadedFonts && (

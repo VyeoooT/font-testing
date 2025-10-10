@@ -128,4 +128,7 @@
   .glass-strong {
     @apply backdrop-blur-2xl bg-card/90 border border-border/60;
   }
+  button {
+    @apply hover:cursor-pointer duration-500;
+  }
 }

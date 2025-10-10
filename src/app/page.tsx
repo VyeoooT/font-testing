@@ -1,4 +1,4 @@
-import FontTester from "@/components/font-tester";
+import FontTester from "@/components/FontTester";
 
 export default function Home() {
   return (
